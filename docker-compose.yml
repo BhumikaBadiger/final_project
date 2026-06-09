@@ -1,0 +1,66 @@
+version: '3.9'
+
+services:
+  # ════════════════════════════════════════════════════════════════════════════
+  #  bkite-backend: Flask API for algo engines
+  # ════════════════════════════════════════════════════════════════════════════
+  bkite-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bkite-algo-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      # Production: remove volumes, use only container storage
+      # Dev: uncomment for live code changes
+      # - ./algo:/app/algo
+      # - ./api:/app/api
+      - bkite-logs:/app/logs
+      - bkite-data:/app/data
+    networks:
+      - bkite-net
+    depends_on:
+      - localstack  # Optional: local AWS mock for testing
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ════════════════════════════════════════════════════════════════════════════
+  #  localstack: Local AWS mock (development only)
+  # ════════════════════════════════════════════════════════════════════════════
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,secretsmanager,logs
+      - DEBUG=1
+      - DATA_DIR=/tmp/localstack/data
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "${TMPDIR:-/tmp}/localstack:/tmp/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      - bkite-net
+    profiles:
+      - dev  # Only run in dev: docker-compose --profile dev up
+
+volumes:
+  bkite-logs:
+    driver: local
+  bkite-data:
+    driver: local
+
+networks:
+  bkite-net:
+    driver: bridge

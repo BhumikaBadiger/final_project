@@ -1,0 +1,17 @@
+# terraform/terraform.tfvars
+# Copy this to terraform.tfvars and fill in your values
+# NEVER commit this file to Git!
+
+aws_region          = "us-east-1"
+environment         = "prod"
+ec2_instance_type   = "t3.micro"  # Free tier eligible, 1GB RAM
+
+# Your Kite Connect API credentials
+# Get these from: https://kite.trade/
+kite_api_key        = "YOUR_KITE_API_KEY_HERE"
+kite_access_token   = "YOUR_KITE_ACCESS_TOKEN_HERE"
+
+# GitHub Personal Access Token
+# Create at: https://github.com/settings/tokens/new
+# Scopes: full `repo` access
+github_token        = "ghp_YOUR_GITHUB_TOKEN_HERE"
